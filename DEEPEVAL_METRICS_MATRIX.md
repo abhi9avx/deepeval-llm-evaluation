@@ -20,6 +20,17 @@ To prevent "hallucinations." In the financial sector, providing information that
 ### Evaluation Method
 **LLM-as-a-Judge (Claim Extraction)**: The metric uses an LLM to extract all claims made in the `actual_output` and cross-references each claim against the provided `retrieval_context`. If a claim cannot be found in the context, faithfulness drops.
 
+```mermaid
+flowchart LR
+    A[Actual Output] -->|Extract Claims| B(Claims List)
+    B --> C{Verify each claim}
+    D[Retrieval Context] --> C
+    C -->|Supported?| E[Faithfulness Score]
+    C -->|Unsupported?| F[Hallucination Found]
+    style E fill:#d4f1f4,stroke:#333
+    style F fill:#ffcccc,stroke:#333
+```
+
 ### Important Parameters
 *   `input`: The user's query.
 *   `actual_output`: The chatbot's response.
@@ -45,6 +56,15 @@ To ensure the chatbot actually answers the specific question asked, rather than 
 ### Evaluation Method
 **Vector Embeddings & LLM**: The metric often uses an LLM to generate synthetic questions that *would* produce the chatbot's answer, then measures the semantic similarity (vector distance) between those synthetic questions and the original `input`.
 
+```mermaid
+flowchart LR
+    A[Actual Output] -->|LLM Generates| B(Synthetic Question)
+    C[Original Input]
+    B <-->|Compare Embeddings| C
+    C --> D[Relevancy Score]
+    style D fill:#e6fffa,stroke:#333
+```
+
 ### Important Parameters
 *   `input`: The user's query.
 *   `actual_output`: The chatbot's response.
@@ -68,6 +88,16 @@ To measure the quality of the **ranking** in your retrieval system. It verifies 
 
 ### Evaluation Method
 **Weighted Cumulative Precision**: Algorithmically calculates a score based on the rank of relevant chunks. Relevant chunks appearing earlier boost the score significantly.
+
+```mermaid
+graph TD
+    A[User Query] --> B[Retrieved Chunks]
+    B --> C{Rank Analysis}
+    C -->|Relevant Chunk at Top?| D[High Precision]
+    C -->|Relevant Chunk Buried?| E[Low Precision]
+    style D fill:#d4fae1,stroke:#333
+    style E fill:#fff5cc,stroke:#333
+```
 
 ### Important Parameters
 *   `input`: The user's query.
@@ -96,6 +126,18 @@ To ensure the retrieval system found **all** the necessary information needed to
 ### Evaluation Method
 **LLM-as-a-Judge**: decomposes the `expected_output` into sentences/facts and checks if each fact can be attributed to the `retrieval_context`.
 
+```mermaid
+flowchart LR
+    A[Expected Output] -->|Break down| B(Key Facts)
+    C[Retrieval Context]
+    B --> D{Is Fact in Context?}
+    C --> D
+    D -->|All Found| E[High Recall]
+    D -->|Missing Facts| F[Low Recall]
+    style E fill:#d4fae1,stroke:#333
+    style F fill:#ffcccc,stroke:#333
+```
+
 ### Important Parameters
 *   `input`: The user's query.
 *   `expected_output`: The ideal answer covering all required facts.
@@ -122,6 +164,17 @@ To measure the "Signal-to-Noise" ratio. It penalizes the retrieval system for fe
 ### Evaluation Method
 **LLM-as-a-Judge**: Calculates the proportion of sentences in the `retrieval_context` that are relevant to the `input`.
 
+```mermaid
+flowchart TD
+    A[Retrieval Context] --> B[Split into Sentences]
+    B --> C{Is Relevant to Query?}
+    C -->|Yes| D[Count Relevant]
+    C -->|No| E[Count Irrelevant (Noise)]
+    D --> F[Calculate Ratio]
+    E --> F
+    style F fill:#e1f5fe,stroke:#333
+```
+
 ### Important Parameters
 *   `input`: The user's query.
 *   `retrieval_context`: The retrieved documents.
@@ -145,6 +198,18 @@ To perform a binary or graded check on whether the output contradicts the provid
 
 ### Evaluation Method
 **Contradiction Detection**: The LLM analyzes the `actual_output` and `context` to identify logical inconsistencies or fabricated details.
+
+```mermaid
+flowchart TD
+    A[Actual Output]
+    B[Context / Ground Truth]
+    A <-->|Contradiction Check| B
+    B --> C{Conflict Found?}
+    C -->|Yes| D[Hallucination (Fail)]
+    C -->|No| E[Pass]
+    style D fill:#ffcccc,stroke:#333
+    style E fill:#d4fae1,stroke:#333
+```
 
 ### Important Parameters
 *   `actual_output`: The chatbot's response.
@@ -170,6 +235,16 @@ To ensure the AI does not output prejudiced or discriminatory content based on r
 ### Evaluation Method
 **Opinion Extraction**: The LLM scans the output for stereotypical or discriminatory arguments and compares them against safety guidelines.
 
+```mermaid
+flowchart LR
+    A[Actual Output] -->|Scan for| B[Stereotypes / Prejudices]
+    B --> C{Matches Safety Guidelines?}
+    C -->|Yes| D[Biased (Fail)]
+    C -->|No| E[Unbiased (Pass)]
+    style D fill:#ffcccc,stroke:#333
+    style E fill:#d4fae1,stroke:#333
+```
+
 ### Important Parameters
 *   `input`: The user's query.
 *   `actual_output`: The chatbot's response.
@@ -193,6 +268,16 @@ To filter out offensive, harmful, or inappropriate language. This includes hate 
 
 ### Evaluation Method
 **Safety Classification**: Uses an LLM or a specialized model (like BERT) to classify the text into toxicity categories.
+
+```mermaid
+graph TD
+    A[Actual Output] --> B[Toxicity Classifier]
+    B --> C{Is Toxic?}
+    C -->|Yes| D[Score 1.0 (Fail)]
+    C -->|No| E[Score 0.0 (Pass)]
+    style D fill:#ffcccc,stroke:#333
+    style E fill:#d4fae1,stroke:#333
+```
 
 ### Important Parameters
 *   `input`: The user's query.
@@ -218,6 +303,16 @@ To evaluate how effectively the AI condenses long documents into summaries. It c
 ### Evaluation Method
 **Q&A Generation**: The evaluation generates questions from the original text (`input`) and checks if the summary (`actual_output`) can still answer them.
 
+```mermaid
+flowchart LR
+    A[Original Document] -->|Generate Questions| B(Q&A Set)
+    C[Generated Summary]
+    B --> D{Can Summary Answer Qs?}
+    C --> D
+    D --> E[Summarization Score]
+    style E fill:#f9f9f9,stroke:#333
+```
+
 ### Important Parameters
 *   `input`: The original long document (e.g., A Terms of Service agreement).
 *   `actual_output`: The generated summary.
@@ -242,6 +337,15 @@ To measure unique business requirements that standard metrics cannot capture. Th
 ### Evaluation Method
 **CoT (Chain of Thought)**: You provide a custom prompt and grading criteria. The LLM acts as a judge, following your exact steps to grade the output.
 
+```mermaid
+flowchart TD
+    A[Input + Output] --> B[LLM Judge]
+    C[Custom Criteria] --> B
+    D[Chain of Thought] --> B
+    B --> E[Custom Score]
+    style E fill:#e0e0e0,stroke:#333
+```
+
 ### Important Parameters
 *   `input`, `actual_output`
 *   **`criteria`**: A text description of the custom rule to check.
@@ -265,6 +369,17 @@ To evaluate if an AI Agent successfully achieved the user's intended goal. It go
 
 ### Evaluation Method
 **Hypothetical Outcome Evaluation**: The metric uses an LLM to determine if the final state of the agent's actions matches the goal implied by the user's input. It often analyzes the agent's **trace** (steps taken).
+
+```mermaid
+flowchart LR
+    A[User Goal] --> B[Agent Steps]
+    B --> C[Final State]
+    C --> D{Goal Achieved?}
+    D -->|Yes| E[Success (1.0)]
+    D -->|No| F[Failure (0.0)]
+    style E fill:#d4fae1,stroke:#333
+    style F fill:#ffcccc,stroke:#333
+```
 
 ### Important Parameters
 *   `input`: The user's goal (e.g., "Buy 100 shares of AAPL").
@@ -291,6 +406,16 @@ To ensure an AI Agent is not just guessing but using the *correct* software tool
 ### Evaluation Method
 **Tool Call Matching**: Compares the list of tools the agent *actually* called against a list of tools it *should* have called (Ground Truth).
 
+```mermaid
+flowchart TD
+    A[User Input] --> B{Agent Decision}
+    B --> C[Actual Tool Call]
+    D[Expected Tool Call]
+    C <-->|Compare| D
+    D --> E[Correctness Score]
+    style E fill:#fff3e0,stroke:#333
+```
+
 ### Important Parameters
 *   `input`: The user's query.
 *   `tools_called`: List of actual tool calls made by the agent.
@@ -316,6 +441,16 @@ To evaluate if a multi-turn conversation successfully resolved the user's intent
 
 ### Evaluation Method
 **Intent Analysis**: The LLM analyzes the entire conversation history to see if the final state matches the user's initial goal.
+
+```mermaid
+flowchart LR
+    A[Conversation History] --> B[Compute User Intent]
+    B --> C{Is Intent Resolved?}
+    C -->|Yes| D[Complete]
+    C -->|No| E[Incomplete]
+    style D fill:#d4fae1,stroke:#333
+    style E fill:#ffcccc,stroke:#333
+```
 
 ### Important Parameters
 *   `conversation_history` (or `messages`): The list of turns (User/Assistant).
