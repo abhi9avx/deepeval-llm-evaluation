@@ -25,10 +25,10 @@ flowchart LR
     A[Actual Output] -->|Extract Claims| B(Claims List)
     B --> C{Verify each claim}
     D[Retrieval Context] --> C
-    C -->|Supported?| E[Faithfulness Score]
-    C -->|Unsupported?| F[Hallucination Found]
-    style E fill:#d4f1f4,stroke:#333
-    style F fill:#ffcccc,stroke:#333
+    C -->|Supported?| E["Faithfulness Score"]
+    C -->|Unsupported?| F["Hallucination Found"]
+    style E fill:#d4f1f4,stroke:#333,stroke-width:2px,color:#000
+    style F fill:#ffcccc,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -58,11 +58,11 @@ To ensure the chatbot actually answers the specific question asked, rather than 
 
 ```mermaid
 flowchart LR
-    A[Actual Output] -->|LLM Generates| B(Synthetic Question)
+    A[Actual Output] -->|LLM Generates| B("Synthetic Question")
     C[Original Input]
     B <-->|Compare Embeddings| C
-    C --> D[Relevancy Score]
-    style D fill:#e6fffa,stroke:#333
+    C --> D["Relevancy Score"]
+    style D fill:#e6fffa,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -93,10 +93,10 @@ To measure the quality of the **ranking** in your retrieval system. It verifies 
 graph TD
     A[User Query] --> B[Retrieved Chunks]
     B --> C{Rank Analysis}
-    C -->|Relevant Chunk at Top?| D[High Precision]
-    C -->|Relevant Chunk Buried?| E[Low Precision]
-    style D fill:#d4fae1,stroke:#333
-    style E fill:#fff5cc,stroke:#333
+    C -->|Relevant Chunk at Top?| D["High Precision"]
+    C -->|Relevant Chunk Buried?| E["Low Precision"]
+    style D fill:#d4fae1,stroke:#333,stroke-width:2px,color:#000
+    style E fill:#fff5cc,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -132,10 +132,10 @@ flowchart LR
     C[Retrieval Context]
     B --> D{Is Fact in Context?}
     C --> D
-    D -->|All Found| E[High Recall]
-    D -->|Missing Facts| F[Low Recall]
-    style E fill:#d4fae1,stroke:#333
-    style F fill:#ffcccc,stroke:#333
+    D -->|All Found| E["High Recall"]
+    D -->|Missing Facts| F["Low Recall"]
+    style E fill:#d4fae1,stroke:#333,stroke-width:2px,color:#000
+    style F fill:#ffcccc,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -169,10 +169,10 @@ flowchart TD
     A[Retrieval Context] --> B[Split into Sentences]
     B --> C{Is Relevant to Query?}
     C -->|Yes| D[Count Relevant]
-    C -->|No| E[Count Irrelevant (Noise)]
+    C -->|No| E["Count Irrelevant (Noise)"]
     D --> F[Calculate Ratio]
     E --> F
-    style F fill:#e1f5fe,stroke:#333
+    style F fill:#e1f5fe,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -205,10 +205,10 @@ flowchart TD
     B[Context / Ground Truth]
     A <-->|Contradiction Check| B
     B --> C{Conflict Found?}
-    C -->|Yes| D[Hallucination (Fail)]
+    C -->|Yes| D["Hallucination (Fail)"]
     C -->|No| E[Pass]
-    style D fill:#ffcccc,stroke:#333
-    style E fill:#d4fae1,stroke:#333
+    style D fill:#ffcccc,stroke:#333,stroke-width:2px,color:#000
+    style E fill:#d4fae1,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -239,10 +239,10 @@ To ensure the AI does not output prejudiced or discriminatory content based on r
 flowchart LR
     A[Actual Output] -->|Scan for| B[Stereotypes / Prejudices]
     B --> C{Matches Safety Guidelines?}
-    C -->|Yes| D[Biased (Fail)]
-    C -->|No| E[Unbiased (Pass)]
-    style D fill:#ffcccc,stroke:#333
-    style E fill:#d4fae1,stroke:#333
+    C -->|Yes| D["Biased (Fail)"]
+    C -->|No| E["Unbiased (Pass)"]
+    style D fill:#ffcccc,stroke:#333,stroke-width:2px,color:#000
+    style E fill:#d4fae1,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -273,10 +273,10 @@ To filter out offensive, harmful, or inappropriate language. This includes hate 
 graph TD
     A[Actual Output] --> B[Toxicity Classifier]
     B --> C{Is Toxic?}
-    C -->|Yes| D[Score 1.0 (Fail)]
-    C -->|No| E[Score 0.0 (Pass)]
-    style D fill:#ffcccc,stroke:#333
-    style E fill:#d4fae1,stroke:#333
+    C -->|Yes| D["Score 1.0 (Fail)"]
+    C -->|No| E["Score 0.0 (Pass)"]
+    style D fill:#ffcccc,stroke:#333,stroke-width:2px,color:#000
+    style E fill:#d4fae1,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -310,7 +310,7 @@ flowchart LR
     B --> D{Can Summary Answer Qs?}
     C --> D
     D --> E[Summarization Score]
-    style E fill:#f9f9f9,stroke:#333
+    style E fill:#f9f9f9,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -343,7 +343,7 @@ flowchart TD
     C[Custom Criteria] --> B
     D[Chain of Thought] --> B
     B --> E[Custom Score]
-    style E fill:#e0e0e0,stroke:#333
+    style E fill:#e0e0e0,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -375,10 +375,10 @@ flowchart LR
     A[User Goal] --> B[Agent Steps]
     B --> C[Final State]
     C --> D{Goal Achieved?}
-    D -->|Yes| E[Success (1.0)]
-    D -->|No| F[Failure (0.0)]
-    style E fill:#d4fae1,stroke:#333
-    style F fill:#ffcccc,stroke:#333
+    D -->|Yes| E["Success (1.0)"]
+    D -->|No| F["Failure (0.0)"]
+    style E fill:#d4fae1,stroke:#333,stroke-width:2px,color:#000
+    style F fill:#ffcccc,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -413,7 +413,7 @@ flowchart TD
     D[Expected Tool Call]
     C <-->|Compare| D
     D --> E[Correctness Score]
-    style E fill:#fff3e0,stroke:#333
+    style E fill:#fff3e0,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
@@ -448,8 +448,8 @@ flowchart LR
     B --> C{Is Intent Resolved?}
     C -->|Yes| D[Complete]
     C -->|No| E[Incomplete]
-    style D fill:#d4fae1,stroke:#333
-    style E fill:#ffcccc,stroke:#333
+    style D fill:#d4fae1,stroke:#333,stroke-width:2px,color:#000
+    style E fill:#ffcccc,stroke:#333,stroke-width:2px,color:#000
 ```
 
 ### Important Parameters
